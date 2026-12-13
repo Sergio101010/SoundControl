@@ -1,0 +1,160 @@
+<UserControl x:Class="SoundControl.App.TrayPopup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI" FontSize="13" Foreground="{DynamicResource TextBrush}"
+             UseLayoutRounding="True">
+    <!-- Mini mezclador de la bandeja: la salida predeterminada y sus apps. -->
+    <Border Style="{StaticResource PopupPanel}" Width="400" Padding="14,12,14,10" Background="{DynamicResource WindowBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DefaultOutput.Glyph}" FontFamily="{StaticResource IconFont}" FontSize="18"
+                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="2,0,10,0" />
+                    <TextBlock Text="{Binding DefaultOutput.Name, FallbackValue=SoundControl}" FontWeight="SemiBold" FontSize="14"
+                               TextTrimming="CharacterEllipsis" MaxWidth="300" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource FlatButton}" Background="Transparent" Padding="6,4"
+                        Click="Open_Click" ToolTip="Abrir SoundControl" AutomationProperties.Name="Abrir SoundControl">
+                    <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" FontSize="14" />
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" CornerRadius="6" Background="{DynamicResource WarningSoftBrush}" Padding="10,6" Margin="0,0,0,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RulesEnabled}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="Reglas en pausa: los candados no se aplican." Foreground="{DynamicResource WarningBrush}" FontSize="12" />
+            </Border>
+
+            <StackPanel Grid.Row="2">
+                <!-- Perfiles -->
+                <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False" Margin="0,0,0,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding ActivateCommand}" Margin="0,0,6,4" Cursor="Hand"
+                                    ToolTip="{Binding Summary}" AutomationProperties.Name="{Binding Name, StringFormat=Perfil {0}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Chip" CornerRadius="12" Padding="10,3" BorderThickness="1"
+                                                BorderBrush="{DynamicResource OutlineBrush}" Background="Transparent">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                                           VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="12" MaxWidth="120"
+                                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Cambio rápido de salida -->
+                <ItemsControl ItemsSource="{Binding Outputs}" Focusable="False" Margin="0,0,0,8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding MakeDefaultCommand}" Margin="0,0,6,4" Cursor="Hand"
+                                    ToolTip="{Binding UseLabel}" AutomationProperties.Name="{Binding Name}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Chip" CornerRadius="12" Padding="10,3" BorderThickness="1"
+                                                BorderBrush="{DynamicResource OutlineBrush}" Background="Transparent">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                                           VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="12" MaxWidth="150"
+                                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}" />
+                                                <TextBlock Text="&#xE840;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                           Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ContentPresenter Content="{Binding DefaultOutput}" ContentTemplate="{StaticResource ChannelControls}"
+                                  Margin="8,0,0,6" />
+            </StackPanel>
+
+            <Border Grid.Row="3" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0"
+                    Visibility="{Binding DefaultOutput.HasApps, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding DefaultOutput.Apps}" ItemTemplate="{StaticResource AppRow}" Focusable="False" />
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Row="4" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding RulesEnabled}"
+                              ToolTip="Activar o pausar todas las reglas" AutomationProperties.Name="Reglas activas">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Reglas" />
+                    </StackPanel>
+                </ToggleButton>
+                <Button Grid.Column="2" Style="{StaticResource FlatButton}" Click="Open_Click" Padding="12,6"
+                        AutomationProperties.Name="Abrir el mezclador completo">
+                    <TextBlock Text="Mezclador completo" />
+                </Button>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

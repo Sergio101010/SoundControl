@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SoundControl.App/SoundControl.App.csproj" />
+    <Project Path="src/SoundControl.Core/SoundControl.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SoundControl.Core.Tests/SoundControl.Core.Tests.csproj" />
+  </Folder>
+</Solution>

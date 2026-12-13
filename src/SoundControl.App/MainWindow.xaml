@@ -1,0 +1,511 @@
+<Window x:Class="SoundControl.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:SoundControl.App.Behaviors"
+        xmlns:vm="clr-namespace:SoundControl.App.ViewModels"
+        xmlns:controls="clr-namespace:SoundControl.App.Controls"
+        Title="SoundControl"
+        Icon="pack://application:,,,/SoundControl;component/Assets/SoundControl.ico"
+        Width="1180" Height="720" MinWidth="640" MinHeight="460"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True">
+
+    <DockPanel Margin="20,16,20,18">
+        <!-- Encabezado -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="SoundControl" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource MutedTextBrush}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton GroupName="Section" Style="{StaticResource PillToggle}" IsChecked="{Binding ShowOutputs}"
+                             Margin="0,0,6,0" AutomationProperties.Name="Mostrar salida">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7F5;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Salida" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton GroupName="Section" Style="{StaticResource PillToggle}" IsChecked="{Binding ShowInputs}"
+                             Margin="0,0,18,0" AutomationProperties.Name="Mostrar entrada">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE720;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Entrada" />
+                    </StackPanel>
+                </RadioButton>
+                <Grid Margin="0,0,6,0">
+                    <ToggleButton x:Name="ProfilesButton" Style="{StaticResource PillToggle}" ToolTip="Perfiles"
+                                  AutomationProperties.Name="Perfiles"
+                                  IsHitTestVisible="{Binding IsOpen, ElementName=ProfilesPopup, Converter={StaticResource Not}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding ActiveProfileName}" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup x:Name="ProfilesPopup" behaviors:PopupKeyboard.IsEnabled="True" PlacementTarget="{Binding ElementName=ProfilesButton}" Placement="Bottom"
+                           HorizontalOffset="-200" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                           IsOpen="{Binding IsChecked, ElementName=ProfilesButton, Mode=TwoWay}">
+                        <Border Style="{StaticResource PopupPanel}" Width="470">
+                            <StackPanel>
+                                <TextBlock Text="Perfiles" FontWeight="SemiBold" FontSize="14" />
+                                <TextBlock Text="Cada perfil guarda sus candados, topes y dispositivos fijados. Lo que cambies se guarda en el perfil activo."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,10" />
+                                <ScrollViewer MaxHeight="430" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding Profiles}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border x:Name="Card" CornerRadius="8" Padding="10,8" Margin="0,0,0,6" Background="{DynamicResource CardAltBrush}"
+                                                        BorderThickness="1" BorderBrush="Transparent">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock x:Name="Dot" Text="&#xE91F;" FontFamily="{StaticResource IconFont}" FontSize="10"
+                                                                       Foreground="{DynamicResource FaintTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                            <TextBox Grid.Column="1" Style="{StaticResource FieldBox}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                                                     FontWeight="SemiBold" AutomationProperties.Name="Nombre del perfil" />
+                                                            <Button x:Name="Use" Grid.Column="2" Style="{StaticResource FlatButton}" Padding="10,4" Margin="6,0,0,0"
+                                                                    Command="{Binding ActivateCommand}" Content="Activar" AutomationProperties.Name="Activar perfil" />
+                                                            <TextBlock x:Name="ActiveLabel" Grid.Column="2" Text="Activo" Foreground="{DynamicResource AccentBrush}"
+                                                                       FontSize="12" VerticalAlignment="Center" Margin="10,0,4,0" Visibility="Collapsed" />
+                                                            <Button Grid.Column="3" Style="{StaticResource FlatButton}" Background="Transparent" Padding="6,4" Margin="2,0,0,0"
+                                                                    Command="{Binding RemoveCommand}" ToolTip="Borrar este perfil" AutomationProperties.Name="Borrar perfil"
+                                                                    Visibility="{Binding CanRemove, Converter={StaticResource BoolToVisibility}}">
+                                                                <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" />
+                                                            </Button>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Summary}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
+                                                                   TextWrapping="Wrap" Margin="20,4,0,6" />
+                                                        <Grid Margin="20,0,0,0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="110" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Grid.RowDefinitions>
+                                                                <RowDefinition Height="Auto" />
+                                                                <RowDefinition Height="Auto" />
+                                                            </Grid.RowDefinitions>
+                                                            <TextBlock Text="Atajo" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+                                                            <controls:HotkeyBox Grid.Column="1" Hotkey="{Binding Hotkey}" Margin="0,2" HorizontalAlignment="Left"
+                                                                                AutomationProperties.Name="Atajo del perfil" />
+                                                            <TextBlock Grid.Row="1" Text="Activar al abrir" VerticalAlignment="Center" FontSize="12"
+                                                                       Foreground="{DynamicResource MutedTextBrush}" />
+                                                            <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,4,0,0">
+                                                                <ItemsControl ItemsSource="{Binding Triggers}" Focusable="False">
+                                                                    <ItemsControl.ItemsPanel>
+                                                                        <ItemsPanelTemplate>
+                                                                            <WrapPanel />
+                                                                        </ItemsPanelTemplate>
+                                                                    </ItemsControl.ItemsPanel>
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                                                                                    BorderThickness="1" Padding="9,1,3,1" Margin="0,0,6,4">
+                                                                                <StackPanel Orientation="Horizontal">
+                                                                                    <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" />
+                                                                                    <Button Style="{StaticResource FlatButton}" Background="Transparent" Padding="4,1"
+                                                                                            Command="{Binding RemoveCommand}" ToolTip="Quitar" AutomationProperties.Name="Quitar app">
+                                                                                        <TextBlock Text="&#xE711;" FontFamily="{StaticResource IconFont}" FontSize="9" />
+                                                                                    </Button>
+                                                                                </StackPanel>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                                <Grid Margin="0,0,0,4">
+                                                                    <ToggleButton x:Name="AddTrigger" Style="{StaticResource FlatToggle}" Padding="9,2"
+                                                                                  FontSize="12" AutomationProperties.Name="Agregar app que activa el perfil"
+                                                                                  IsHitTestVisible="{Binding IsOpen, ElementName=TriggerPopup, Converter={StaticResource Not}}">
+                                                                        <TextBlock Text="+ app que suena" />
+                                                                    </ToggleButton>
+                                                                    <Popup x:Name="TriggerPopup" behaviors:PopupKeyboard.IsEnabled="True" PlacementTarget="{Binding ElementName=AddTrigger}" Placement="Bottom"
+                                                                           StaysOpen="False" AllowsTransparency="True"
+                                                                           IsOpen="{Binding IsChecked, ElementName=AddTrigger, Mode=TwoWay}">
+                                                                        <Border Style="{StaticResource PopupPanel}" Padding="6" MinWidth="200">
+                                                                            <StackPanel>
+                                                                                <TextBlock Text="Ninguna otra app suena ahora. Abre la app (el juego, por ejemplo) y aparecerá aquí."
+                                                                                           TextWrapping="Wrap" MaxWidth="220" FontSize="11.5" Margin="6,2,6,4"
+                                                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                                                           Visibility="{Binding HasTriggerOptions, Converter={StaticResource NotVisible}}" />
+                                                                                <ItemsControl ItemsSource="{Binding TriggerOptions}" Focusable="False">
+                                                                                    <ItemsControl.ItemTemplate>
+                                                                                        <DataTemplate>
+                                                                                            <Button Style="{StaticResource FlatButton}" Background="Transparent"
+                                                                                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                                                                    Command="{Binding AddCommand}">
+                                                                                                <TextBlock Text="{Binding Name}" />
+                                                                                            </Button>
+                                                                                        </DataTemplate>
+                                                                                    </ItemsControl.ItemTemplate>
+                                                                                </ItemsControl>
+                                                                            </StackPanel>
+                                                                        </Border>
+                                                                    </Popup>
+                                                                </Grid>
+                                                            </WrapPanel>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                        <Setter TargetName="Dot" Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        <Setter TargetName="Use" Property="Visibility" Value="Collapsed" />
+                                                        <Setter TargetName="ActiveLabel" Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Style="{StaticResource FieldBox}" Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Nombre del perfil nuevo" />
+                                    <TextBlock Text="Juego, Reunión, Música, Noche…" IsHitTestVisible="False" Margin="10,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedTextBrush}" FontSize="12">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding NewProfileName}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <Button Grid.Column="1" Style="{StaticResource FlatButton}" Margin="6,0,0,0" Padding="12,5"
+                                            Command="{Binding AddProfileCommand}" Content="Crear perfil"
+                                            ToolTip="Crea un perfil con una copia de las reglas de ahora y lo activa" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+                <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding RulesEnabled}" Margin="0,0,6,0"
+                              ToolTip="Activar o pausar todas las reglas" AutomationProperties.Name="Reglas activas">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Reglas" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding IsLogVisible}" Margin="0,0,6,0"
+                              AutomationProperties.Name="Mostrar registro de cambios">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Registro" />
+                    </StackPanel>
+                </ToggleButton>
+                <Grid>
+                    <ToggleButton x:Name="SettingsButton" Style="{StaticResource IconToggle}" Content="&#xE713;"
+                                  Width="34" Height="34" FontSize="16" ToolTip="Ajustes" AutomationProperties.Name="Ajustes"
+                                  IsHitTestVisible="{Binding IsOpen, ElementName=SettingsPopup, Converter={StaticResource Not}}" />
+                    <Popup x:Name="SettingsPopup" behaviors:PopupKeyboard.IsEnabled="True" Opened="SettingsPopup_Opened" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom"
+                           HorizontalOffset="-330" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade"
+                           IsOpen="{Binding IsChecked, ElementName=SettingsButton, Mode=TwoWay}">
+                        <Border Style="{StaticResource PopupPanel}" Width="400">
+                            <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Ajustes" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,10" />
+                                <TextBlock Text="Tema" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <WrapPanel Margin="0,0,0,14" AutomationProperties.Name="Tema">
+                                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="Theme" Content="Como Windows" IsChecked="{Binding ThemeSystem}" />
+                                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="Theme" Content="Oscuro" IsChecked="{Binding ThemeDark}" />
+                                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="Theme" Content="Claro" IsChecked="{Binding ThemeLight}" />
+                                </WrapPanel>
+                                <CheckBox Content="Aplicar las reglas" IsChecked="{Binding RulesEnabled}" />
+                                <TextBlock Text="En pausa, las reglas se guardan pero no se aplican."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="28,2,0,12" />
+                                <CheckBox IsChecked="{Binding KeepWindowsDuckingOff}">
+                                    <TextBlock Text="Que Windows no baje los demás sonidos durante las llamadas" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock Text="{Binding DuckingStatus}" TextWrapping="Wrap" FontSize="11.5"
+                                           Foreground="{DynamicResource MutedTextBrush}" Margin="28,2,0,12" />
+                                <CheckBox Content="Cambiar a los audífonos cuando se conecten" IsChecked="{Binding FollowHeadphones}" />
+                                <TextBlock Text="Al desconectarlos vuelve a la salida fijada con la chincheta. La chincheta de cada dispositivo evita que Windows cambie el predeterminado por su cuenta."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="28,2,0,12" />
+                                <CheckBox Content="Iniciar con Windows" IsChecked="{Binding StartWithWindows}" />
+                                <TextBlock Text="Arranca en la bandeja, para que tus candados funcionen desde que enciendes el PC. Cerrar la ventana no detiene SoundControl: sigue en la bandeja hasta que elijas Salir."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="28,2,0,14" />
+
+                                <TextBlock Text="Atajos de teclado" FontWeight="SemiBold" Margin="0,0,0,2" />
+                                <TextBlock Text="Funcionan en cualquier ventana, también en juegos en ventana sin bordes. Los de cada app y cada perfil están en sus menús."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,6" />
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Subir la app en primer plano" VerticalAlignment="Center" FontSize="12" />
+                                    <controls:HotkeyBox Grid.Column="1" Hotkey="{Binding HotkeyForegroundUp}" Margin="0,2" AutomationProperties.Name="Atajo subir app en primer plano" />
+                                    <TextBlock Grid.Row="1" Text="Bajar la app en primer plano" VerticalAlignment="Center" FontSize="12" />
+                                    <controls:HotkeyBox Grid.Row="1" Grid.Column="1" Hotkey="{Binding HotkeyForegroundDown}" Margin="0,2" AutomationProperties.Name="Atajo bajar app en primer plano" />
+                                    <TextBlock Grid.Row="2" Text="Silenciar la app en primer plano" VerticalAlignment="Center" FontSize="12" />
+                                    <controls:HotkeyBox Grid.Row="2" Grid.Column="1" Hotkey="{Binding HotkeyForegroundMute}" Margin="0,2" AutomationProperties.Name="Atajo silenciar app en primer plano" />
+                                    <TextBlock Grid.Row="3" Text="Siguiente salida de audio" VerticalAlignment="Center" FontSize="12" />
+                                    <controls:HotkeyBox Grid.Row="3" Grid.Column="1" Hotkey="{Binding HotkeyNextOutput}" Margin="0,2" AutomationProperties.Name="Atajo siguiente salida" />
+                                    <TextBlock Grid.Row="4" Text="Pausar o activar las reglas" VerticalAlignment="Center" FontSize="12" />
+                                    <controls:HotkeyBox Grid.Row="4" Grid.Column="1" Hotkey="{Binding HotkeyToggleRules}" Margin="0,2" AutomationProperties.Name="Atajo pausar reglas" />
+                                </Grid>
+
+                                <TextBlock Text="{Binding ActiveProfileName, StringFormat=Reglas del perfil {0}}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="Todavía no hay reglas. Usa el candado de una app o un dispositivo."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasSavedRules}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding SavedRules}" MaxHeight="220" Focusable="False">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="ItemsControl">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <ItemsPresenter />
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding Title, Mode=OneWay}" />
+                                                        <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Style="{StaticResource FlatButton}" Background="Transparent"
+                                                        Command="{Binding RemoveCommand}" ToolTip="Quitar esta regla"
+                                                        AutomationProperties.Name="Quitar esta regla" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" />
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{Binding ConfigPath, StringFormat=Se guardan en {0}}" TextWrapping="Wrap"
+                                           FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,12,0,0" />
+
+                                <TextBlock Text="Configuración" FontWeight="SemiBold" Margin="0,16,0,6" />
+                                <WrapPanel>
+                                    <Button Style="{StaticResource FlatButton}" Padding="10,4" Margin="0,0,6,6" Content="Exportar…"
+                                            ToolTip="Guarda una copia de todos tus ajustes, reglas, perfiles y atajos" Click="ExportSettings_Click" />
+                                    <Button Style="{StaticResource FlatButton}" Padding="10,4" Margin="0,0,6,6" Content="Importar…"
+                                            ToolTip="Carga una copia exportada (en este PC o en otro)" Click="ImportSettings_Click" />
+                                    <Button Style="{StaticResource FlatButton}" Padding="10,4" Margin="0,0,6,6" Content="Restaurar valores por defecto"
+                                            Foreground="{DynamicResource DangerBrush}" Click="RestoreDefaults_Click" />
+                                </WrapPanel>
+                                <TextBlock Text="Antes de importar o restaurar, la configuración actual se guarda junto a config.json para poder volver atrás."
+                                           TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- Como en un instalador: ofrecer el acceso directo del menú Inicio (solo desde el exe publicado) -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                    Visibility="{Binding OfferStartMenuShortcut, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock FontSize="12" Visibility="{Binding HasStartMenuShortcutStatus, Converter={StaticResource NotVisible}}">
+                <Hyperlink Command="{Binding CreateStartMenuShortcutCommand}" Foreground="{DynamicResource AccentBrush}">
+                    <Run Text="Crear un acceso directo a SoundControl en el menú Inicio" />
+                </Hyperlink>
+            </TextBlock>
+            <TextBlock FontSize="12" Text="{Binding StartMenuShortcutStatus}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       Visibility="{Binding HasStartMenuShortcutStatus, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <!-- Registro de cambios -->
+        <DockPanel DockPanel.Dock="Right" Width="340" Margin="14,0,0,0"
+                   Visibility="{Binding IsLogVisible, Converter={StaticResource BoolToVisibility}}">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Cambios en vivo" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="Naranja: cambios externos · Verde: restaurado por una regla" FontSize="11.5"
+                               Foreground="{DynamicResource MutedTextBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Style="{StaticResource FlatButton}" Click="ExportLog_Click" Margin="0,0,4,0"
+                            ToolTip="Guardar en un archivo los cambios que se ven" AutomationProperties.Name="Exportar registro">
+                        <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="14" />
+                    </Button>
+                    <Button Style="{StaticResource FlatButton}" Command="{Binding ClearEventsCommand}" Margin="0,0,4,0"
+                            ToolTip="Limpiar la lista (el archivo de registro se conserva)" AutomationProperties.Name="Limpiar registro">
+                        <TextBlock Text="&#xE894;" FontFamily="{StaticResource IconFont}" FontSize="14" />
+                    </Button>
+                    <Button Style="{StaticResource FlatButton}" Click="OpenLogs_Click"
+                            ToolTip="Abrir la carpeta de registros" AutomationProperties.Name="Abrir la carpeta de registros">
+                        <TextBlock Text="&#xE8DA;" FontFamily="{StaticResource IconFont}" FontSize="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <WrapPanel>
+                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="LogFilter" Content="Todo" IsChecked="{Binding FilterAll}" />
+                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="LogFilter" Content="Externos" IsChecked="{Binding FilterExternal}"
+                                 ToolTip="Cambios que hizo otra app o Windows" />
+                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="LogFilter" Content="Reglas" IsChecked="{Binding FilterRules}"
+                                 ToolTip="Lo que tus reglas corrigieron" />
+                    <RadioButton Style="{StaticResource ChipRadio}" GroupName="LogFilter" Content="Avisos" IsChecked="{Binding FilterWarnings}"
+                                 ToolTip="Avisos y errores" />
+                </WrapPanel>
+                <Grid Grid.Row="1" Margin="0,6,0,0">
+                    <TextBox Style="{StaticResource SearchBox}" Text="{Binding LogSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                             AutomationProperties.Name="Buscar en el registro" />
+                    <TextBlock Text="Buscar app o dispositivo…" Foreground="{DynamicResource MutedTextBrush}" IsHitTestVisible="False"
+                               Margin="32,0,0,0" VerticalAlignment="Center" FontSize="12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding LogSearch}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+
+            <Border Background="{DynamicResource CardBrush}" CornerRadius="10" Padding="4">
+                <Grid>
+                <TextBlock Text="{Binding NoEventsMessage}" TextWrapping="Wrap" TextAlignment="Center" Margin="20"
+                           VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" FontSize="12">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasVisibleEvents}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ListBox ItemsSource="{Binding EventsView}" Background="Transparent" BorderThickness="0"
+                         Foreground="{DynamicResource LogTextBrush}" FontSize="12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="6,3" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Padding="{TemplateBinding Padding}" Background="Transparent">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="60" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Time}" Foreground="{DynamicResource MutedTextBrush}" FontFamily="Consolas" />
+                                <TextBlock Grid.Column="1" TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsExternalChange}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsRuleAction}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                    <Run Text="{Binding Text, Mode=OneWay}" />
+                                    <Run Text="{Binding Source, Mode=OneWay}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" />
+                                </TextBlock>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                </Grid>
+            </Border>
+        </DockPanel>
+
+        <!-- Mezclador: una columna por dispositivo -->
+        <Grid>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                <ItemsControl ItemsSource="{Binding VisibleDevices}" ItemTemplate="{StaticResource DeviceColumn}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{Binding EmptyMessage}" Foreground="{DynamicResource MutedTextBrush}" FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasVisibleDevices}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+    </DockPanel>
+</Window>

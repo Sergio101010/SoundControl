@@ -1,0 +1,9 @@
+# Finales de línea normalizados en el repositorio; CRLF al sacarlos en Windows.
+* text=auto
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.csproj text eol=crlf
+*.slnx text eol=crlf
+*.ps1 text eol=crlf
+*.md text eol=crlf
+*.ico binary

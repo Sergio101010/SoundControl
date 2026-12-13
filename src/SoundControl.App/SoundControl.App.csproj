@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SoundControl.Core\SoundControl.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\SoundControl.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\SoundControl.ico</ApplicationIcon>
+    <AssemblyName>SoundControl</AssemblyName>
+    <RootNamespace>SoundControl.App</RootNamespace>
+    <AssemblyTitle>SoundControl</AssemblyTitle>
+    <Product>SoundControl</Product>
+    <Description>Control del volumen de cada app y dispositivo en Windows</Description>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>
